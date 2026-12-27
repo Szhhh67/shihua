@@ -1,0 +1,36 @@
+name: 更新剧库
+
+on:
+  schedule:
+    # UTC 19:00 = 北京时间次日 03:00
+    - cron: '0 19 * * *'
+  workflow_dispatch:        # 也可以在 Actions 页面手动点一下
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # 需要写权限才能把 shows.auto.js 提交回来
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 拉取 TMDB + IMDb 数据
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python scripts/update_library.py
+
+      - name: 提交变更
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shows.auto.js
+          if git diff --cached --quiet; then
+            echo "剧库没有变化，不提交"
+          else
+            git commit -m "自动更新剧库"
+            git push
+          fi

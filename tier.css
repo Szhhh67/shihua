@@ -1,0 +1,247 @@
+﻿/* ==========================================================
+   tier.css —— 「看看你的」分档页专用样式
+   基础配色复用 style.css 的 :root；这里只补表格专用的两个变量。
+   ========================================================== */
+
+:root {
+  --tier-line: #111111;   /* 表格黑框 */
+  --tier-slot: #9aa0a6;   /* 右侧灰色格子 */
+}
+html[data-theme="dark"] {
+  --tier-line: #3a4658;
+  --tier-slot: #232d3b;
+}
+
+.tier-page { padding-bottom: 20px; }
+
+.tier-heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .5px;
+  flex: 1;
+  text-align: center;
+}
+
+.tier-actions { display: flex; gap: 8px; }
+.tier-actions .fav-btn { background: linear-gradient(120deg, var(--accent), #7fa4ff); border-color: transparent; color: #fff; font-weight: 600; }
+.tier-actions .fav-btn:hover { color: #fff; transform: translateY(-1px); }
+
+.tier-main { padding-top: 18px; }
+
+
+
+/* ===================== 档位 ===================== */
+/* 整张表：黑框、直角、五个档位等高 —— 就是经典 tier list 的样子 */
+.tiers {
+  display: flex;
+  flex-direction: column;
+  border: 3px solid var(--tier-line);
+  background: var(--tier-slot);
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  min-height: 132px;
+  border-bottom: 2px solid var(--tier-line);
+  background: var(--tier-slot);
+  transition: box-shadow .15s;
+}
+.tier-row:last-child { border-bottom: none; }
+
+/* 拖拽经过 / 已选中待放入时高亮 */
+.tier-row.over {
+  box-shadow: inset 0 0 0 4px var(--accent);
+}
+
+.tier-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 900;
+  color: var(--tier-line);
+  letter-spacing: 2px;
+  padding: 6px;
+  text-align: center;
+  line-height: 1.1;
+  border-right: 2px solid var(--tier-line);
+}
+
+.tier-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  align-content: flex-start;
+  min-height: 112px;
+  background: var(--tier-slot);
+}
+
+/* ===================== 封面小卡片 ===================== */
+.mini {
+  position: relative;
+  width: 68px;
+  cursor: grab;
+  user-select: none;
+  border-radius: 9px;
+  transition: transform .15s, box-shadow .15s;
+}
+.mini:active { cursor: grabbing; }
+.mini:hover { transform: translateY(-2px); }
+
+.mini-poster {
+  position: relative;
+  width: 68px;
+  height: 96px;
+  border-radius: 9px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, .95);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  background-color: var(--poster-bg);
+}
+.mini-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mini-name {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 选中状态（手机上点一下） */
+.mini.sel .mini-poster {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.mini.sel .mini-name { color: var(--accent); font-weight: 600; }
+
+/* 档位里的封面不显示名字，省空间 */
+.tier-slot .mini-name { display: none; }
+.tier-slot .mini { width: 62px; }
+.tier-slot .mini-poster { width: 62px; height: 88px; }
+
+/* 档位里的封面，点一下移除 */
+.tier-slot .mini:hover::after {
+  content: "移出";
+  position: absolute;
+  inset: auto 0 0 0;
+  background: rgba(20, 24, 31, .72);
+  color: #fff;
+  font-size: 10px;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 0 0 9px 9px;
+}
+
+/* ===================== 剧集池 ===================== */
+.pool-wrap {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.pool-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pool-head h2 { font-size: 16px; }
+.small { font-size: 12.5px; font-weight: 400; }
+
+.pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 10px 8px;
+}
+
+
+
+.foot a { color: var(--accent); }
+
+/* ===================== 导出后的预览层 ===================== */
+.preview-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(20, 24, 31, .74);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+.preview-box {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.preview-box img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+}
+.preview-tip {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.6;
+}
+.preview-tip b { color: var(--text); }
+
+/* ===================== 手机 ===================== */
+@media (max-width: 620px) {
+  .tier-heading { display: none; }
+  .tier-row { grid-template-columns: 88px 1fr; min-height: 104px; }
+  .tier-label { font-size: 19px; letter-spacing: 0; }
+  .tier-slot { gap: 6px; padding: 6px; min-height: 88px; }
+  .mini { width: 58px; }
+  .mini-poster { width: 58px; height: 82px; }
+  .tier-slot .mini { width: 54px; }
+  .tier-slot .mini-poster { width: 54px; height: 76px; }
+  .pool { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+  .mini-name { font-size: 10px; }
+}
+
+/* 剧集池：搜索框 + 显示更多 */
+.pool-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pool-tools input {
+  width: 150px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+}
+.pool-tools input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pool-more { display: block; margin: 14px auto 0; }
+.pool-more[hidden] { display: none; }
+@media (max-width: 620px) {
+  .pool-head { align-items: flex-start; flex-direction: column; }
+  .pool-tools { width: 100%; }
+  .pool-tools input { flex: 1; width: auto; }
+}

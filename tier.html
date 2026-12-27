@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>看看你的 · 美剧分级</title>
+  <meta name="description" content="把美剧封面拖进档位，从夯到拉完了，排完可以保存成图片。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎚️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tier.css">
+  <script>
+    try {
+      var saved = localStorage.getItem('meiju.theme');
+      var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (sysDark ? 'dark' : 'light'));
+    } catch (e) {}
+  </script>
+</head>
+<body class="tier-page">
+
+  <header class="bar">
+    <div class="bar-inner">
+      <a class="brand" href="index.html">
+        <span class="logo">🎬</span>
+        <span class="brand-text"><b>实话</b></span>
+      </a>
+      <span class="tier-heading">看看你的</span>
+      <div class="tier-actions">
+        <button class="fav-btn" id="themeBtn" title="切换深色模式" aria-label="切换深色模式">🌙</button>
+        <button class="fav-btn" id="btnExport">保存图片</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap tier-main">
+
+    <!-- 五个档位，由 JS 生成 -->
+    <section class="tiers" id="tiers"></section>
+
+    <!-- 待分档的剧集池 -->
+    <section class="pool-wrap">
+      <div class="pool-head">
+        <h2>待分档 <span class="muted small" id="poolCount"></span></h2>
+        <div class="pool-tools">
+          <input id="poolSearch" type="search" placeholder="搜剧名…" autocomplete="off">
+          <button class="chip" id="btnReset">全部放回</button>
+        </div>
+      </div>
+      <div class="pool" id="pool"></div>
+      <button class="chip pool-more" id="poolMore" hidden>显示更多</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p>© 2026 实话 · <a href="index.html">回到首页</a></p>
+      <p class="muted">分档只是图一乐，你的品味不需要任何人批准</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="shows.auto.js"></script>
+  <script src="tier.js"></script>
+</body>
+</html>
