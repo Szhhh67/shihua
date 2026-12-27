@@ -54,14 +54,11 @@ let mode = 'login';          // login | register
 /* ============================ 样式 ============================ */
 const style = document.createElement('style');
 style.textContent = `
-#ma-bar{position:fixed;right:16px;top:16px;z-index:99990;display:flex;gap:8px;align-items:center;
-  font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-#ma-bar button{border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;
-  background:#e50914;color:#fff;transition:opacity .15s}
-#ma-bar button:hover{opacity:.85}
-#ma-bar .ghost{background:rgba(255,255,255,.14);color:#fff}
-#ma-bar .who{color:#bbb;font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
+#ma-bar{position:static;margin-left:0;display:flex;gap:6px;align-items:center;white-space:nowrap}
+#ma-bar button{border:1px solid var(--line,#ddd);border-radius:999px;padding:9px 13px;cursor:pointer;font-size:13px;font-family:inherit;background:var(--card,#fff);color:var(--muted,#666);white-space:nowrap}
+#ma-bar button:hover{opacity:.85;border-color:var(--accent,#2f6bff);color:var(--accent,#2f6bff)}
+#ma-bar button.main-login{background:var(--accent,#2f6bff);border-color:var(--accent,#2f6bff);color:#fff}
+#ma-bar .who{display:none}
 #ma-mask{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:99999;display:none;
   align-items:center;justify-content:center;padding:20px}
 #ma-mask.on{display:flex}
@@ -83,20 +80,22 @@ style.textContent = `
 .ma-star:hover{transform:scale(1.12)}
 .ma-star.on{color:#ffc107}
 
-@media (max-width:560px){
-  #ma-bar{right:10px;top:10px;gap:6px}
-  #ma-bar button{padding:7px 11px;font-size:13px}
-  #ma-bar .who{display:none}
+@media (max-width:720px){
+  #ma-bar{margin-left:auto;gap:5px}
+  #favBtn{margin-left:0}
+  #ma-bar button{padding:8px 10px;font-size:12px}
 }
-`;
-document.head.appendChild(style);
+`;document.head.appendChild(style);
 
 /* ============================ 登录条 ============================ */
 function buildBar() {
   if (document.getElementById('ma-bar')) return;
   const bar = document.createElement('div');
   bar.id = 'ma-bar';
-  document.body.appendChild(bar);
+  const favTarget = document.getElementById('favBtn');
+  const inner = document.querySelector('.bar-inner');
+  if (inner && favTarget) inner.insertBefore(bar, favTarget);
+  else document.body.appendChild(bar);
   renderBar();
 }
 
@@ -106,11 +105,11 @@ function renderBar() {
   if (currentUser) {
     bar.innerHTML = `
       <span class="who" title="${currentUser.email || ''}">${currentUser.email || '已登录'}</span>
-      <button class="ghost" data-act="favs">我的片单</button>
+      <button data-act="favs">片单</button>
       <button data-act="logout">退出</button>`;
   } else {
     bar.innerHTML = `
-      <button class="ghost" data-act="open">登录</button>`;
+      <button class="main-login" data-act="open">登录</button>`;
   }
   bar.onclick = (e) => {
     const act = e.target.dataset.act;

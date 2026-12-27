@@ -81,9 +81,21 @@ const scoreOf = (s) => {
 const RECOMMENDERS = window.RECOMMENDERS || [];
 const OWNER_KEY = 'szh';
 
+let ownerDbMap = new Map();
+let ownerDbLoaded = false;
+
+function getOwnerEntry(id) {
+  const basePicks = (RECOMMENDERS.find((p) => p.key === OWNER_KEY) || {}).picks || {};
+  const hasBase = Object.prototype.hasOwnProperty.call(basePicks, id);
+  const base = { rec: basePicks[id] || '', liked: hasBase };
+  if (!ownerDbLoaded || !ownerDbMap.has(id)) return base;
+  return ownerDbMap.get(id);
+}
+
 function buildRecs() {
   const map = new Map();
   RECOMMENDERS.forEach((p) => {
+    if (p.key === OWNER_KEY) return; // 史正航的推荐改由 getOwnerEntry 动态合并
     Object.entries(p.picks || {}).forEach(([id, text]) => {
       if (!map.has(id)) map.set(id, []);
       map.get(id).push({ key: p.key, name: p.name, rec: text || '' });
@@ -91,14 +103,30 @@ function buildRecs() {
   });
 
   SHOWS.forEach((s) => {
-    const list = map.get(s.id) || [];
-    s.recs = list;
+    const own = getOwnerEntry(s.id);
+    const list = (map.get(s.id) || []).slice();
+    if (own.liked) list.unshift({ key: OWNER_KEY, name: '史正航', rec: own.rec || '' });
+    s.ownerRec = own.rec || '';
+    s.ownerLiked = own.liked;
+    s.recs = list;                  // 用于“片单”筛选：只有勾了喜欢的才进史正航片单
     s.pick = list.length > 0;
     s.recNames = list.map((r) => r.name);
-    const own = list.find((r) => r.key === OWNER_KEY);
-    s.rec = own ? own.rec : '';     // 列表卡片上只显示本人那句
+    s.rec = s.ownerRec;             // 卡片上的「…」显示你的评论
+    const disp = list.slice();
+    if (!own.liked && (s.ownerRec || '').trim()) {
+      disp.unshift({ key: OWNER_KEY, name: '史正航', rec: s.ownerRec });
+    }
+    s.dispRecs = disp;              // 详情弹窗展示用：有评论也展示
   });
 }
+
+window.applyOwnerPicksFromDB = function (rows) {
+  ownerDbMap = new Map((rows || []).map((r) => [r.show_id, { rec: r.rec || '', liked: !!r.liked }]));
+  ownerDbLoaded = true;
+  buildRecs();
+  if (typeof renderFilters === 'function') renderFilters();
+  render();
+};
 buildRecs();
 
 // 收藏存在浏览器本地
@@ -402,15 +430,17 @@ function openDetail(id) {
 
     ${s.note ? `<div class="dlg-block"><h4>站长备注</h4><p class="muted">${esc(s.note)}</p></div>` : ''}
 
-    ${s.pick ? `<div class="dlg-block">
+    ${s.dispRecs.length ? `<div class="dlg-block">
       <h4>★ 推荐理由</h4>
       <div id="recBox">
-        ${s.recs.map((r) => `<div class="rec-line">
+        ${s.dispRecs.map((r) => `<div class="rec-line">
           <span class="rec-who">${esc(r.name)}</span>
           ${r.rec ? `<p class="rec">「${esc(r.rec)}」</p>` : `<p class="rec muted">（还没写评价）</p>`}
         </div>`).join('')}
       </div>
     </div>` : ''}
+
+    <div id="ownerEditSlot"></div>
 
     <div class="dlg-foot">
       <button class="btn-fav${faved ? ' on' : ''}" data-fav="${esc(s.id)}">
@@ -421,7 +451,9 @@ function openDetail(id) {
 
   // 注意：对已经打开的 <dialog> 再调 showModal() 会抛 InvalidStateError
   if (!dlg.open) dlg.showModal();
+  if (window.renderOwnerEditor) window.renderOwnerEditor(s, document.getElementById('ownerEditSlot'));
 }
+window.openDetailById = (id) => openDetail(id);
 
 // ---------- 深浅色 ----------
 const themeBtn = $('themeBtn');
